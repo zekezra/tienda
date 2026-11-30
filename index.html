@@ -28,6 +28,8 @@
 .chgf .cbph img[hidden]{display:none}
 .chgf .cbph img{width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
 .chgf .diff{font-weight:700}
+.chgf .cbok{margin:8px 0 0;font-weight:600;color:#141414}
+.chgf .cbok.no{color:#b42318;font-weight:500}
 .chgf .note{font-size:13px;color:var(--muted);line-height:1.4}
 .chgf .go{width:100%;padding:14px;border:0;border-radius:12px;background:#141414;color:#fff;font:inherit;font-weight:700;font-size:16px;cursor:pointer}
 .chgf .go[disabled]{opacity:.45}
@@ -665,14 +667,17 @@ body.has-cart .inst,body.pv-open .inst{display:none}
   <div class="chgf" id="chgf">
     <p class="note">¿Te quedó grande o chica? Mándanos tu solicitud y te confirmamos por WhatsApp si tenemos tu talla. El cambio se realiza en nuestra tienda, durante los días de venta, con la prenda en perfectas condiciones y con etiquetas.</p>
     <div class="cs"><h4><b>1</b>La prenda que tienes</h4>
+      <p class="note" style="margin:0 0 4px">Tómale foto a la etiqueta, de cerca y que se vea el código de barras. Nosotros identificamos el modelo, color y talla.</p>
+      <div class="cbph"><label class="btnph" for="cb-f1">📷 Tomar foto de la etiqueta</label><input type="file" id="cb-f1" accept="image/*" capture="environment"><img id="cb-i1" alt="" hidden></div>
+      <p class="note cbok" id="cb-m1" hidden></p>
       <label for="cb-p1">Modelo y color</label><select id="cb-p1"></select>
       <label for="cb-s1">Talla que tienes</label><select id="cb-s1"></select>
-      <div class="cbph"><label class="btnph" for="cb-f1">📷 Foto de la etiqueta</label><input type="file" id="cb-f1" accept="image/*" capture="environment"><img id="cb-i1" alt="" hidden></div>
     </div>
     <div class="cs"><h4><b>2</b>La que quieres</h4>
       <label for="cb-p2">Modelo y color</label><select id="cb-p2"></select>
       <label for="cb-s2">Talla que quieres</label><select id="cb-s2"></select>
       <div class="cbph"><label class="btnph" for="cb-f2">📷 Foto de la etiqueta (opcional)</label><input type="file" id="cb-f2" accept="image/*" capture="environment"><img id="cb-i2" alt="" hidden></div>
+      <p class="note cbok" id="cb-m2" hidden></p>
       <p class="note diff" id="cb-diff" hidden></p>
     </div>
     <div class="cs"><h4><b>3</b>Tus datos</h4>
@@ -3613,14 +3618,20 @@ var qrcode = function() {
   var $=function(id){ return document.getElementById(id); };
   var opts=[]; DATA.forEach(function(g,gi){ g.colors.forEach(function(c,ci){ opts.push({gi:gi,ci:ci,g:g,c:c,t:title(g)+(/altos/i.test(g.brand||'')&&!/altos/i.test(title(g))?' (Altos)':'')}); }); });
   var photo={1:null,2:null};
+  var ALT_S=2700, ALT_P=1300;
+  function isP(s){ return String(s).charAt(0)==='P'; }
+  function pName(o,s){ return o.g.traje?(isP(s)?'Pantalón Altos':'Saco Altos'):o.t; }
+  function pSize(s){ return isP(s)?fitName(String(s).slice(1)):fitName(s); }
+  function pPrice(o,s){ return o.g.traje?(isP(s)?ALT_P:ALT_S):(o.c.price||0); }
   function fillProd(sel){ sel.innerHTML='<option value="">Elige…</option>'+opts.map(function(o,i){ return '<option value="'+i+'">'+esc(o.t+' · '+o.c.color)+'</option>'; }).join(''); }
   function fillSize(n){ var o=opts[$('cb-p'+n).value], sel=$('cb-s'+n);
     if(!o){ sel.innerHTML='<option value="">—</option>'; return; }
-    var av=o.c.avail||[];
-    sel.innerHTML='<option value="">Elige…</option>'+o.c.sizes.map(function(s){ var out=n===2&&av.indexOf(s)<0; return '<option value="'+esc(s)+'"'+(out?' disabled':'')+'>'+esc(fitName(s))+(out?' (agotada)':'')+'</option>'; }).join(''); }
+    var av=o.c.avail||[], list=o.c.sizes.map(function(s){ return [s,(o.g.traje?'Saco ':'')+fitName(s),av.indexOf(s)<0]; });
+    if(o.g.traje){ var pv=o.c.pavail||[]; (o.c.psizes||[]).forEach(function(s){ list.push(['P'+s,'Pantalón '+fitName(s),pv.indexOf(s)<0]); }); }
+    sel.innerHTML='<option value="">Elige…</option>'+list.map(function(x){ var out=n===2&&x[2]; return '<option value="'+esc(x[0])+'"'+(out?' disabled':'')+'>'+esc(x[1])+(out?' (agotada)':'')+'</option>'; }).join(''); }
   function cur(n){ var o=opts[$('cb-p'+n).value], s=$('cb-s'+n).value; return o&&s?{o:o,s:s}:null; }
   function upd(){ var a=cur(1), b=cur(2), d=$('cb-diff');
-    if(a&&b&&a.o.c.price!==b.o.c.price){ var x=(b.o.c.price||0)-(a.o.c.price||0); d.hidden=false; d.textContent=(x>0?'Diferencia a pagar: ':'Diferencia a tu favor: ')+money(Math.abs(x)); } else d.hidden=true;
+    if(a&&b&&pPrice(a.o,a.s)!==pPrice(b.o,b.s)){ var x=pPrice(b.o,b.s)-pPrice(a.o,a.s); d.hidden=false; d.textContent=(x>0?'Diferencia a pagar: ':'Diferencia a tu favor: ')+money(Math.abs(x)); } else d.hidden=true;
     $('cb-go').disabled=!(a&&b&&$('cb-n').value.trim()&&$('cb-t').value.replace(/\D/g,'').length>=10); }
   fillProd($('cb-p1')); fillProd($('cb-p2')); fillSize(1); fillSize(2);
   $('cb-p1').onchange=function(){ fillSize(1); if(!$('cb-p2').value){ $('cb-p2').value=this.value; fillSize(2); } upd(); };
@@ -3628,7 +3639,65 @@ var qrcode = function() {
   ['cb-s1','cb-s2'].forEach(function(id){ $(id).onchange=upd; });
   ['cb-n','cb-t','cb-o'].forEach(function(id){ $(id).oninput=upd; });
   try{ if(typeof cli!=='undefined'){ if(cli.n) $('cb-n').value=cli.n; if(cli.t) $('cb-t').value=cli.t; } }catch(e){}
-  [1,2].forEach(function(n){ $('cb-f'+n).onchange=function(){ var f=this.files&&this.files[0]; photo[n]=f||null; var im=$('cb-i'+n); if(f){ im.src=URL.createObjectURL(f); im.hidden=false; } else im.hidden=true; }; });
+  /* ---- leer el código de barras de la etiqueta ---- */
+  var CW={BK:'negro',BL:'marino',NV:'marino',GR:'gris',SB:'azul-acero'}, CN={'0':'negro','1':'marino','2':'azul-acero','3':'gris'};
+  var PRE=[];
+  function addP(pre,pid,kind){ PRE.push([pre,pid,kind]); }
+  Object.keys(CW).forEach(function(k){ var c=CW[k];
+    addP('ALSTST'+k,'altos-pantalon-slim-fit-'+c,'n'); addP('ALSTSL'+k,'altos-saco-slim-fit-'+c,'s');
+    addP('ZSBN118'+k,'zeke-pantalon-slim-benson-'+c,'n'); addP('ZSDW118'+k,'zeke-pantalon-slim-dwob-'+c,'n'); addP('ZSKY118'+k,'zeke-pantalon-slim-kyle-'+c,'n');
+    addP('ZSST118'+k,'zeke-pantalon-slim-fit-'+c,'n'); addP('ZEST118'+k,'zeke-pantalon-extra-slim-'+c,'n'); addP('ZXS5ZP118'+k,'zeke-pantalon-extra-slim-cierre-'+c,'n');
+    addP('ZBS5P118'+k,'zeke-pantalon-nino-slim-5-bolsas-'+c,'n'); addP('ZBS118'+k,'zeke-pantalon-nino-slim-fit-'+c,'n');
+    addP('ZBXS118'+k,'zeke-pantalon-nino-extra-slim-'+c,'n'); addP('TBXS118'+k,'zeke-pantalon-nino-extra-slim-'+c,'n'); });
+  Object.keys(CN).forEach(function(k){ var c=CN[k];
+    addP('ZKAP'+k,'altos-pantalon-slim-fit-'+c,'n'); addP('ZKAS'+k,'altos-saco-slim-fit-'+c,'s'); addP('ZKSZ'+k,'zeke-pantalon-slim-fit-cierre-'+c,'n');
+    addP('ZKPP'+k,'zeke-saco-slim-solapa-pico-'+c,'s'); addP('ZKRP'+k,'zeke-saco-slim-cruzado-bolsa-parche-'+c,'s'); addP('ZKCP'+k,'zeke-saco-slim-cruzado-bolsa-parche-'+c,'s');
+    addP('ZKRS'+k,'zeke-saco-slim-cruzado-solapa-pico-'+c,'s'); addP('ZKSP'+k,'zeke-saco-slim-fit-bolsa-parche-'+c,'s');
+    addP('ZS118-0'+k+'2-','zeke-saco-slim-fit-'+c,'s'); addP('ZS118-DB'+k+'2-','zeke-saco-slim-cruzado-solapa-pico-'+c,'s');
+    addP('ZSH118-0'+k+'2-','zeke-saco-slim-con-capucha-'+c,'s'); addP('ZBSH118-0'+k+'2-','zeke-nino-slim-con-capucha-'+c,'s'); });
+  PRE.sort(function(a,b){ return b[0].length-a[0].length; });
+  function codeToItem(raw){
+    var t=String(raw||'').toUpperCase().replace(/\s+/g,'').replace(/[’'´`]/g,'-');
+    for(var i=0;i<PRE.length;i++){ var pr=PRE[i]; if(t.indexOf(pr[0])!==0) continue;
+      var r=t.slice(pr[0].length), oi=-1, pre='', pid=pr[1];
+      if(/^altos-pantalon-slim-fit-/.test(pid)){ pid=pid.replace('altos-pantalon-slim-fit-','altos-saco-slim-fit-'); pre='P'; }
+      for(var j=0;j<opts.length;j++) if(opts[j].c.pid===pid){ oi=j; break; }
+      if(oi<0) continue; var sz=pre?(opts[oi].c.psizes||[]):opts[oi].c.sizes, m, cand=[];
+      if((m=/^([RSL])(\d+)$/.exec(r))) cand.push(m[2]+m[1]);
+      if((m=/^0?(\d+)([RSL])$/.exec(r))) cand.push(m[1]+m[2]);
+      if((m=/^0*(\d+)$/.exec(r))){ cand.push(m[1]); cand.push(m[1]+'R'); }
+      for(var k=0;k<cand.length;k++) if(sz.indexOf(cand[k])>=0) return {oi:oi,s:pre+cand[k]};
+      return {oi:oi,s:null}; }
+    return null; }
+  window.__cbCode=codeToItem;
+  var zx=null;
+  function loadZX(){ if(window.ZXing) return Promise.resolve(window.ZXing); if(zx) return zx;
+    function L(u){ return new Promise(function(res,rej){ var sc=document.createElement('script'); sc.src=u; sc.onload=function(){ window.ZXing?res(window.ZXing):rej(); }; sc.onerror=rej; document.head.appendChild(sc); }); }
+    zx=L('https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js').catch(function(){ return L('https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js'); }).catch(function(e){ zx=null; throw e; });
+    return zx; }
+  async function decodeFile(f){
+    var im=await loadImg(f); if(!im) return null;
+    var det=null; try{ if('BarcodeDetector' in window) det=new BarcodeDetector(); }catch(e){}
+    var sizes=[1600,1100,2200], rots=[0,90];
+    for(var a=0;a<sizes.length;a++) for(var b=0;b<rots.length;b++){
+      var mx=sizes[a], sc=Math.min(1,mx/Math.max(im.width,im.height)), w=Math.round(im.width*sc), h=Math.round(im.height*sc);
+      var cv=document.createElement('canvas'), rot=rots[b]; cv.width=rot?h:w; cv.height=rot?w:h; var c=cv.getContext('2d');
+      if(rot){ c.translate(h,0); c.rotate(Math.PI/2); } c.drawImage(im,0,0,w,h);
+      if(det){ try{ var rr=await det.detect(cv); for(var q=0;q<rr.length;q++) if(codeToItem(rr[q].rawValue)) return rr[q].rawValue; }catch(e){} }
+      try{ var Z=await loadZX(), hints=new Map(); hints.set(Z.DecodeHintType.TRY_HARDER,true); hints.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.CODE_128,Z.BarcodeFormat.CODE_39,Z.BarcodeFormat.EAN_13]);
+        var rd=new Z.MultiFormatReader(); rd.setHints(hints); var txt=rd.decode(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(cv)))).getText(); if(txt) return txt; }catch(e){}
+    }
+    return null; }
+  [1,2].forEach(function(n){ $('cb-f'+n).onchange=async function(){ var f=this.files&&this.files[0]; photo[n]=f||null; var im=$('cb-i'+n), msg=$('cb-m'+n);
+    if(!f){ im.hidden=true; msg.hidden=true; return; } im.src=URL.createObjectURL(f); im.hidden=false;
+    msg.hidden=false; msg.className='note cbok'; msg.textContent='Leyendo la etiqueta…';
+    var code=null; try{ code=await decodeFile(f); }catch(e){}
+    var it=code?codeToItem(code):null;
+    if(it){ $('cb-p'+n).value=String(it.oi); fillSize(n); if(it.s) $('cb-s'+n).value=it.s;
+      if(n===1&&!$('cb-p2').value){ $('cb-p2').value=String(it.oi); fillSize(2); }
+      var o=opts[it.oi]; msg.textContent='✓ '+(it.s?pName(o,it.s):o.t)+' · '+o.c.color+(it.s?' · Talla '+pSize(it.s):'')+(n===1?'. Ahora elige abajo la talla que quieres.':'');
+    } else { msg.className='note cbok no'; msg.textContent='No pudimos leer el código. Toma otra foto más de cerca y con luz, o elige el modelo y la talla abajo.'; }
+    upd(); }; });
   function loadImg(src){ return new Promise(function(res){ if(!src) return res(null); var im=new Image(); im.onload=function(){ res(im); }; im.onerror=function(){ res(null); }; im.src=typeof src==='string'?src:URL.createObjectURL(src); }); }
   function plain(s){ return String(s==null?'':s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/·/g,'|').replace(/[^\x20-\x7E\n]/g,'').trim(); }
   function fitImg(c,im,x,y,w,h){ c.fillStyle='#f3f2ef'; c.fillRect(x,y,w,h); if(!im) return; var r=Math.min(w/im.width,h/im.height), iw=im.width*r, ih=im.height*r; c.drawImage(im,x+(w-iw)/2,y+(h-ih)/2,iw,ih); }
@@ -3648,18 +3717,18 @@ var qrcode = function() {
       c.fillStyle=i?'#1a7f37':'#b42318'; c.font=F(800,30); c.fillText(k[0],P,y);
       var tag=await loadImg(k[2]), pr=await loadImg(x.o.c.photo||'');
       fitImg(c,tag||pr,P,y+20,BH*0.8,BH); if(tag&&pr) fitImg(c,pr,P+BH*0.8+16,y+20,BH*0.55,BH);
-      var tx=P+(tag&&pr?BH*1.35+40:BH*0.8+32); c.fillStyle='#15181e'; c.font=F(700,40); c.fillText(x.o.t,tx,y+80);
-      c.fillStyle='#5b6370'; c.font=F(400,34); c.fillText(x.o.c.color+' · Talla '+fitName(x.s),tx,y+130);
-      c.fillStyle='#15181e'; c.font=F(700,36); c.fillText(money(x.o.c.price||0),tx,y+190);
+      var tx=P+(tag&&pr?BH*1.35+40:BH*0.8+32); c.fillStyle='#15181e'; c.font=F(700,40); c.fillText(pName(x.o,x.s),tx,y+80);
+      c.fillStyle='#5b6370'; c.font=F(400,34); c.fillText(x.o.c.color+' · Talla '+pSize(x.s),tx,y+130);
+      c.fillStyle='#15181e'; c.font=F(700,36); c.fillText(money(pPrice(x.o,x.s)),tx,y+190);
       if(tag){ c.fillStyle='#5b6370'; c.font=F(400,24); c.fillText('📷 Foto de la etiqueta',tx,y+240); }
       y+=BH+90; }
-    var dif=(b.o.c.price||0)-(a.o.c.price||0);
+    var dif=pPrice(b.o,b.s)-pPrice(a.o,a.s);
     c.fillStyle='#e2e4e9'; c.fillRect(P,y-30,W-2*P,2);
     c.fillStyle='#15181e'; c.font=F(800,40); c.fillText(dif>0?'Diferencia a pagar: '+money(dif):dif<0?'Diferencia a favor: '+money(-dif):'Mismo precio',P,y+20);
     c.fillStyle='#f3f4f6'; c.fillRect(P,y+60,W-2*P,150); c.fillStyle='#15181e'; c.font=F(700,38); c.fillText(n,P+28,y+120);
     c.fillStyle='#374151'; c.font=F(400,30); c.fillText('Tel. '+t+(o?'  ·  Pedido '+o:''),P+28,y+175);
     c.fillStyle='#6b7280'; c.font=F(400,26); c.fillText('El cambio se realiza en tienda durante los días de venta.',P,y+260); c.fillText('Prenda en perfectas condiciones y con etiquetas.',P,y+298);
-    try{ var L=['CAMBIO '+num,'Regresa: '+plain(a.o.t)+' | '+plain(a.o.c.color)+' | Talla '+plain(a.s),'Lleva: '+plain(b.o.t)+' | '+plain(b.o.c.color)+' | Talla '+plain(b.s),'Cliente: '+plain(n),'Telefono: '+plain(t)]; if(o) L.push('Pedido: '+plain(o));
+    try{ var L=['CAMBIO '+num,'Regresa: '+plain(pName(a.o,a.s))+' | '+plain(a.o.c.color)+' | Talla '+plain(String(a.s).replace(/^P/,'')),'Lleva: '+plain(pName(b.o,b.s))+' | '+plain(b.o.c.color)+' | Talla '+plain(String(b.s).replace(/^P/,'')),'Cliente: '+plain(n),'Telefono: '+plain(t)]; if(o) L.push('Pedido: '+plain(o));
       var qr=qrcode(0,'L'); qr.addData(L.join('\n')); qr.make(); var m=qr.getModuleCount(), cell=Math.floor(380/(m+8)), sz=cell*(m+8), x0=W-P-sz, y0=H-sz-30;
       c.fillStyle='#fff'; c.fillRect(x0,y0,sz,sz); c.fillStyle='#000'; for(var r=0;r<m;r++) for(var q=0;q<m;q++) if(qr.isDark(r,q)) c.fillRect(x0+(q+4)*cell,y0+(r+4)*cell,cell,cell);
       c.fillStyle='#8a857c'; c.font=F(500,28); c.fillText('Código '+num,P,H-110); c.fillStyle='#b5b0a6'; c.font=F(400,24); c.fillText('Para uso de la tienda',P,H-70);
@@ -3669,8 +3738,8 @@ var qrcode = function() {
   $('cb-go').onclick=async function(){
     var a=cur(1), b=cur(2), n=$('cb-n').value.trim(), t=$('cb-t').value.trim(), o=$('cb-o').value.trim(); if(!a||!b) return;
     var btn=this; btn.disabled=true; btn.textContent='Preparando…'; var num=code();
-    var dif=(b.o.c.price||0)-(a.o.c.price||0);
-    var txt=['*SOLICITUD DE CAMBIO '+num+'*','↩️ *Regresa:* '+a.o.t+' · '+a.o.c.color+' · Talla '+fitName(a.s),'➡️ *Se lleva:* '+b.o.t+' · '+b.o.c.color+' · Talla '+fitName(b.s),dif?(dif>0?'Diferencia a pagar: ':'Diferencia a favor: ')+money(Math.abs(dif)):'Mismo precio','*Cliente:* '+n,'*Teléfono:* '+t].concat(o?['*Pedido:* '+o]:[]).join('\n');
+    var dif=pPrice(b.o,b.s)-pPrice(a.o,a.s);
+    var txt=['*SOLICITUD DE CAMBIO '+num+'*','↩️ *Regresa:* '+pName(a.o,a.s)+' · '+a.o.c.color+' · Talla '+pSize(a.s),'➡️ *Se lleva:* '+pName(b.o,b.s)+' · '+b.o.c.color+' · Talla '+pSize(b.s),dif?(dif>0?'Diferencia a pagar: ':'Diferencia a favor: ')+money(Math.abs(dif)):'Mismo precio','*Cliente:* '+n,'*Teléfono:* '+t].concat(o?['*Pedido:* '+o]:[]).join('\n');
     var blob=null; try{ blob=await draw(num,a,b,n,t,o); }catch(e){}
     var wa='https://wa.me/525585531331?text='+encodeURIComponent(txt);
     var file=blob&&typeof File==='function'?new File([blob],'cambio-'+num+'.jpg',{type:'image/jpeg'}):null;
