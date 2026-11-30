@@ -3537,10 +3537,16 @@ var qrcode = function() {
     try{ L.push('Cliente: '+plain(cli.n)); L.push('Telefono: '+plain(cli.t)); L.push('Pago: '+plain((typeof PAY!=='undefined'&&PAY[cli.p])||cli.p||'')); if(cli.u) L.push('URGENTE'); }catch(e){}
     return L.join('\n');
   }
+  /* algunos celulares (iPhone viejos, navegador de Instagram/WhatsApp) no tienen createImageBitmap: se usa <img> como respaldo */
+  async function zkLoadImg(blob){
+    try{ if(typeof createImageBitmap==='function') return await createImageBitmap(blob); }catch(e){}
+    return await new Promise(function(res,rej){ var u=URL.createObjectURL(blob), im=new Image(); im.onload=function(){ res(im); }; im.onerror=function(){ URL.revokeObjectURL(u); rej(new Error('img')); }; im.src=u; });
+  }
+  function zkToBlob(cv,type,q){ return new Promise(function(res){ try{ cv.toBlob(function(b){ res(b||null); },type,q); }catch(e){ res(null); } }); }
   drawOrder=async function(num,items){
     var blob=await _draw(num,items); if(!blob) return blob;
     try{
-      var img=await createImageBitmap(blob), W=img.width, band=Math.round(W*0.40), pad=Math.round(W*0.045);
+      var img=await zkLoadImg(blob), W=img.width, band=Math.round(W*0.40), pad=Math.round(W*0.045);
       var cv=document.createElement('canvas'); cv.width=W; cv.height=img.height+band; var c=cv.getContext('2d');
       c.fillStyle='#fff'; c.fillRect(0,0,W,cv.height); c.drawImage(img,0,0);
       c.fillStyle='#e6e2d8'; c.fillRect(pad,img.height,W-2*pad,2);
@@ -3551,8 +3557,9 @@ var qrcode = function() {
       for(var r=0;r<n;r++) for(var k=0;k<n;k++) if(qr.isDark(r,k)) c.fillRect(x0+(k+4)*cell,y0+(r+4)*cell,cell,cell);
       c.fillStyle='#8a857c'; c.font='500 '+Math.round(W*0.026)+'px Jost, Helvetica, Arial, sans-serif'; c.textBaseline='middle';
       var ty=img.height+band/2; c.fillText('Código del pedido '+num,pad,ty-Math.round(W*0.02)); c.fillStyle='#b5b0a6'; c.font=Math.round(W*0.022)+'px Jost, Helvetica, Arial, sans-serif'; c.fillText('Para uso de la tienda',pad,ty+Math.round(W*0.022));
-      return await new Promise(function(res){ cv.toBlob(function(b){ res(b||blob); },'image/png'); });
-    }catch(e){ return blob; }
+      var out=await zkToBlob(cv,'image/png'); if(!out) out=await zkToBlob(cv,'image/jpeg',0.92);
+      return out||blob;
+    }catch(e){ try{ console.error('QR',e&&e.message); }catch(_){} return blob; }
   };
   window.__zkQrText=qrText;
 })();
