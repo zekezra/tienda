@@ -15,6 +15,24 @@
 .nino-note b{font-size:16px;margin-bottom:2px}
 .nino-note span::before{content:"· ";font-weight:700}
 .nino-note em{color:#777;font-size:13.5px;margin-top:2px}
+
+.chgf{padding:16px 18px;display:grid;gap:14px}
+.chgf .cs{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff}
+.chgf .cs h4{margin:0 0 8px;font-size:14px;letter-spacing:.06em;text-transform:uppercase;display:flex;gap:8px;align-items:center}
+.chgf .cs h4 b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#141414;color:#fff;font-size:12px}
+.chgf label{display:block;font-size:13px;color:var(--muted);margin:8px 0 4px}
+.chgf select,.chgf input[type=text],.chgf input[type=tel]{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:#141414}
+.chgf .cbph{display:flex;gap:10px;align-items:center;margin-top:10px}
+.chgf .cbph label.btnph{margin:0;display:inline-flex;align-items:center;gap:6px;padding:9px 12px;border:1.5px dashed #141414;border-radius:10px;color:#141414;font-weight:600;cursor:pointer}
+.chgf .cbph input{display:none}
+.chgf .cbph img[hidden]{display:none}
+.chgf .cbph img{width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.chgf .diff{font-weight:700}
+.chgf .note{font-size:13px;color:var(--muted);line-height:1.4}
+.chgf .go{width:100%;padding:14px;border:0;border-radius:12px;background:#141414;color:#fff;font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+.chgf .go[disabled]{opacity:.45}
+.chgf .res img{width:100%;border-radius:10px;border:1px solid var(--line);margin-top:8px}
+.chgf .res a{display:block;text-align:center;margin-top:8px}
 </style>
 </head><body>
 <div id="zlock" data-until="2026-11-25T23:10:00-06:00" role="img" aria-label="Zeke stretch · muy pronto">
@@ -642,6 +660,30 @@ body.has-cart .inst,body.pv-open .inst{display:none}
     <div class="tel">WhatsApp de la tienda: <span>55 8553 1331</span><a href="#politicas">Políticas de apartado y cambios ↓</a></div>
   </div>
   </details>
+  <details class="howto" id="cambio-talla">
+  <summary><span>Cambio de talla</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+  <div class="chgf" id="chgf">
+    <p class="note">¿Te quedó grande o chica? Mándanos tu solicitud y te confirmamos por WhatsApp si tenemos tu talla. El cambio se realiza en nuestra tienda, durante los días de venta, con la prenda en perfectas condiciones y con etiquetas.</p>
+    <div class="cs"><h4><b>1</b>La prenda que tienes</h4>
+      <label for="cb-p1">Modelo y color</label><select id="cb-p1"></select>
+      <label for="cb-s1">Talla que tienes</label><select id="cb-s1"></select>
+      <div class="cbph"><label class="btnph" for="cb-f1">📷 Foto de la etiqueta</label><input type="file" id="cb-f1" accept="image/*" capture="environment"><img id="cb-i1" alt="" hidden></div>
+    </div>
+    <div class="cs"><h4><b>2</b>La que quieres</h4>
+      <label for="cb-p2">Modelo y color</label><select id="cb-p2"></select>
+      <label for="cb-s2">Talla que quieres</label><select id="cb-s2"></select>
+      <div class="cbph"><label class="btnph" for="cb-f2">📷 Foto de la etiqueta (opcional)</label><input type="file" id="cb-f2" accept="image/*" capture="environment"><img id="cb-i2" alt="" hidden></div>
+      <p class="note diff" id="cb-diff" hidden></p>
+    </div>
+    <div class="cs"><h4><b>3</b>Tus datos</h4>
+      <label for="cb-n">Nombre</label><input type="text" id="cb-n" autocomplete="name">
+      <label for="cb-t">Teléfono</label><input type="tel" id="cb-t" autocomplete="tel" inputmode="tel">
+      <label for="cb-o">Número de pedido (si lo tienes)</label><input type="text" id="cb-o" placeholder="ZK-…">
+    </div>
+    <button type="button" class="go" id="cb-go" disabled>Enviar solicitud por WhatsApp</button>
+    <div class="res" id="cb-res"></div>
+  </div>
+  </details>
 </section>
 <main class="wrap">
   <div class="sec-h shop-h" id="tienda"><div class="k-cap">Existencias al día</div><h2>La tienda</h2></div>
@@ -704,7 +746,7 @@ b.onclick=function(){var p=null;try{p=navigator.clipboard&&navigator.clipboard.w
 <footer class="sfoot"><div class="in">
   <div class="brandc"><img src="wm-white.png" alt="Zeke stretch" loading="lazy"><p>Sacos y pantalones stretch. Ciudad de México.</p></div>
   <div><h4>Tienda</h4><a href="#nuevo">Novedades</a><a href="#tienda" data-go="saco">Sacos</a><a href="#tienda" data-go="pantalon">Pantalones</a><a href="#tienda" data-go="nino">Niño</a></div>
-  <div><h4>Ayuda</h4><a href="#tallas" data-sg="1">Guía de tallas</a><a href="#como-apartar">Cómo apartar</a><a href="#politicas">Apartados y cambios</a><a href="#pago">Cuidado de tu prenda</a><a href="#visitanos">La tienda</a><a href="#instalar" data-inst="1">Instala la app</a></div>
+  <div><h4>Ayuda</h4><a href="#tallas" data-sg="1">Guía de tallas</a><a href="#como-apartar">Cómo apartar</a><a href="#cambio-talla">Cambio de talla</a><a href="#politicas">Apartados y cambios</a><a href="#pago">Cuidado de tu prenda</a><a href="#visitanos">La tienda</a><a href="#instalar" data-inst="1">Instala la app</a></div>
   <div><h4>Contacto</h4><a href="https://wa.me/525585531331?text=Hola%20Zeke%2C%20vengo%20de%20su%20p%C3%A1gina%20web" target="_blank" rel="noopener">WhatsApp 55 8553 1331</a><a href="zeke.vcf" style="color:#ff4d5e;font-weight:600">Guardar contacto</a><p>Ciudad de México<br>Dirección al confirmar tu apartado</p><p style="margin-top:10px">Tarjeta · Transferencia · Efectivo en tienda</p></div>
   <div class="copy"><span id="gc-tog">© 2026 Zeke stretch by Hat Box México</span><span>Precios en pesos mexicanos</span></div>
 </div></footer>
@@ -3562,6 +3604,83 @@ var qrcode = function() {
     }catch(e){ try{ console.error('QR',e&&e.message); }catch(_){} return blob; }
   };
   window.__zkQrText=qrText;
+})();
+</script>
+<script>
+/* ---- Solicitud de cambio de talla (sección #cambio-talla) ---- */
+(function(){
+  if(typeof DATA==='undefined') return;
+  var $=function(id){ return document.getElementById(id); };
+  var opts=[]; DATA.forEach(function(g,gi){ g.colors.forEach(function(c,ci){ opts.push({gi:gi,ci:ci,g:g,c:c,t:title(g)+(/altos/i.test(g.brand||'')&&!/altos/i.test(title(g))?' (Altos)':'')}); }); });
+  var photo={1:null,2:null};
+  function fillProd(sel){ sel.innerHTML='<option value="">Elige…</option>'+opts.map(function(o,i){ return '<option value="'+i+'">'+esc(o.t+' · '+o.c.color)+'</option>'; }).join(''); }
+  function fillSize(n){ var o=opts[$('cb-p'+n).value], sel=$('cb-s'+n);
+    if(!o){ sel.innerHTML='<option value="">—</option>'; return; }
+    var av=o.c.avail||[];
+    sel.innerHTML='<option value="">Elige…</option>'+o.c.sizes.map(function(s){ var out=n===2&&av.indexOf(s)<0; return '<option value="'+esc(s)+'"'+(out?' disabled':'')+'>'+esc(fitName(s))+(out?' (agotada)':'')+'</option>'; }).join(''); }
+  function cur(n){ var o=opts[$('cb-p'+n).value], s=$('cb-s'+n).value; return o&&s?{o:o,s:s}:null; }
+  function upd(){ var a=cur(1), b=cur(2), d=$('cb-diff');
+    if(a&&b&&a.o.c.price!==b.o.c.price){ var x=(b.o.c.price||0)-(a.o.c.price||0); d.hidden=false; d.textContent=(x>0?'Diferencia a pagar: ':'Diferencia a tu favor: ')+money(Math.abs(x)); } else d.hidden=true;
+    $('cb-go').disabled=!(a&&b&&$('cb-n').value.trim()&&$('cb-t').value.replace(/\D/g,'').length>=10); }
+  fillProd($('cb-p1')); fillProd($('cb-p2')); fillSize(1); fillSize(2);
+  $('cb-p1').onchange=function(){ fillSize(1); if(!$('cb-p2').value){ $('cb-p2').value=this.value; fillSize(2); } upd(); };
+  $('cb-p2').onchange=function(){ fillSize(2); upd(); };
+  ['cb-s1','cb-s2'].forEach(function(id){ $(id).onchange=upd; });
+  ['cb-n','cb-t','cb-o'].forEach(function(id){ $(id).oninput=upd; });
+  try{ if(typeof cli!=='undefined'){ if(cli.n) $('cb-n').value=cli.n; if(cli.t) $('cb-t').value=cli.t; } }catch(e){}
+  [1,2].forEach(function(n){ $('cb-f'+n).onchange=function(){ var f=this.files&&this.files[0]; photo[n]=f||null; var im=$('cb-i'+n); if(f){ im.src=URL.createObjectURL(f); im.hidden=false; } else im.hidden=true; }; });
+  function loadImg(src){ return new Promise(function(res){ if(!src) return res(null); var im=new Image(); im.onload=function(){ res(im); }; im.onerror=function(){ res(null); }; im.src=typeof src==='string'?src:URL.createObjectURL(src); }); }
+  function plain(s){ return String(s==null?'':s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/·/g,'|').replace(/[^\x20-\x7E\n]/g,'').trim(); }
+  function fitImg(c,im,x,y,w,h){ c.fillStyle='#f3f2ef'; c.fillRect(x,y,w,h); if(!im) return; var r=Math.min(w/im.width,h/im.height), iw=im.width*r, ih=im.height*r; c.drawImage(im,x+(w-iw)/2,y+(h-ih)/2,iw,ih); }
+  function code(){ var d=new Date(); return 'CB-'+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+String(Math.floor(1000+Math.random()*9000)); }
+  async function draw(num,a,b,n,t,o){
+    try{ await document.fonts.ready; }catch(e){}
+    var W=1080,P=56,BH=360,H=300+2*(BH+70)+260+560;
+    var cv=document.createElement('canvas'); cv.width=W; cv.height=H; var c=cv.getContext('2d');
+    var F=function(w,sz){ return w+' '+sz+'px Archivo, -apple-system, Helvetica, Arial, sans-serif'; };
+    c.fillStyle='#fff'; c.fillRect(0,0,W,H); c.fillStyle='#0b0b0b'; c.fillRect(0,0,W,250);
+    c.textBaseline='alphabetic'; c.fillStyle='#c99a3c'; c.font=F(700,30); c.fillText('SOLICITUD DE CAMBIO DE TALLA',P,90);
+    c.fillStyle='#fff'; c.font=F(800,76); c.fillText(num,P,180);
+    c.fillStyle='#bdbdbd'; c.font=F(400,28); c.fillText('Zeke stretch by Hat Box México · WhatsApp 55 8553 1331',P,226);
+    var y=300;
+    var blocks=[['REGRESA',a,photo[1]],['SE LLEVA',b,photo[2]]];
+    for(var i=0;i<2;i++){ var k=blocks[i], x=k[1];
+      c.fillStyle=i?'#1a7f37':'#b42318'; c.font=F(800,30); c.fillText(k[0],P,y);
+      var tag=await loadImg(k[2]), pr=await loadImg(x.o.c.photo||'');
+      fitImg(c,tag||pr,P,y+20,BH*0.8,BH); if(tag&&pr) fitImg(c,pr,P+BH*0.8+16,y+20,BH*0.55,BH);
+      var tx=P+(tag&&pr?BH*1.35+40:BH*0.8+32); c.fillStyle='#15181e'; c.font=F(700,40); c.fillText(x.o.t,tx,y+80);
+      c.fillStyle='#5b6370'; c.font=F(400,34); c.fillText(x.o.c.color+' · Talla '+fitName(x.s),tx,y+130);
+      c.fillStyle='#15181e'; c.font=F(700,36); c.fillText(money(x.o.c.price||0),tx,y+190);
+      if(tag){ c.fillStyle='#5b6370'; c.font=F(400,24); c.fillText('📷 Foto de la etiqueta',tx,y+240); }
+      y+=BH+90; }
+    var dif=(b.o.c.price||0)-(a.o.c.price||0);
+    c.fillStyle='#e2e4e9'; c.fillRect(P,y-30,W-2*P,2);
+    c.fillStyle='#15181e'; c.font=F(800,40); c.fillText(dif>0?'Diferencia a pagar: '+money(dif):dif<0?'Diferencia a favor: '+money(-dif):'Mismo precio',P,y+20);
+    c.fillStyle='#f3f4f6'; c.fillRect(P,y+60,W-2*P,150); c.fillStyle='#15181e'; c.font=F(700,38); c.fillText(n,P+28,y+120);
+    c.fillStyle='#374151'; c.font=F(400,30); c.fillText('Tel. '+t+(o?'  ·  Pedido '+o:''),P+28,y+175);
+    c.fillStyle='#6b7280'; c.font=F(400,26); c.fillText('El cambio se realiza en tienda durante los días de venta.',P,y+260); c.fillText('Prenda en perfectas condiciones y con etiquetas.',P,y+298);
+    try{ var L=['CAMBIO '+num,'Regresa: '+plain(a.o.t)+' | '+plain(a.o.c.color)+' | Talla '+plain(a.s),'Lleva: '+plain(b.o.t)+' | '+plain(b.o.c.color)+' | Talla '+plain(b.s),'Cliente: '+plain(n),'Telefono: '+plain(t)]; if(o) L.push('Pedido: '+plain(o));
+      var qr=qrcode(0,'L'); qr.addData(L.join('\n')); qr.make(); var m=qr.getModuleCount(), cell=Math.floor(380/(m+8)), sz=cell*(m+8), x0=W-P-sz, y0=H-sz-30;
+      c.fillStyle='#fff'; c.fillRect(x0,y0,sz,sz); c.fillStyle='#000'; for(var r=0;r<m;r++) for(var q=0;q<m;q++) if(qr.isDark(r,q)) c.fillRect(x0+(q+4)*cell,y0+(r+4)*cell,cell,cell);
+      c.fillStyle='#8a857c'; c.font=F(500,28); c.fillText('Código '+num,P,H-110); c.fillStyle='#b5b0a6'; c.font=F(400,24); c.fillText('Para uso de la tienda',P,H-70);
+    }catch(e){}
+    return await new Promise(function(res){ try{ cv.toBlob(function(bl){ res(bl); },'image/jpeg',0.9); }catch(e){ res(null); } });
+  }
+  $('cb-go').onclick=async function(){
+    var a=cur(1), b=cur(2), n=$('cb-n').value.trim(), t=$('cb-t').value.trim(), o=$('cb-o').value.trim(); if(!a||!b) return;
+    var btn=this; btn.disabled=true; btn.textContent='Preparando…'; var num=code();
+    var dif=(b.o.c.price||0)-(a.o.c.price||0);
+    var txt=['*SOLICITUD DE CAMBIO '+num+'*','↩️ *Regresa:* '+a.o.t+' · '+a.o.c.color+' · Talla '+fitName(a.s),'➡️ *Se lleva:* '+b.o.t+' · '+b.o.c.color+' · Talla '+fitName(b.s),dif?(dif>0?'Diferencia a pagar: ':'Diferencia a favor: ')+money(Math.abs(dif)):'Mismo precio','*Cliente:* '+n,'*Teléfono:* '+t].concat(o?['*Pedido:* '+o]:[]).join('\n');
+    var blob=null; try{ blob=await draw(num,a,b,n,t,o); }catch(e){}
+    var wa='https://wa.me/525585531331?text='+encodeURIComponent(txt);
+    var file=blob&&typeof File==='function'?new File([blob],'cambio-'+num+'.jpg',{type:'image/jpeg'}):null;
+    var shared=false;
+    if(file&&navigator.canShare&&navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file],text:txt}); shared=true; }catch(e){} }
+    var url=blob?URL.createObjectURL(blob):'';
+    $('cb-res').innerHTML='<p class="note">'+(shared?'¡Listo! Si no elegiste WhatsApp, también puedes mandarlo aquí:':'Guarda esta imagen y mándala por WhatsApp junto con el mensaje:')+'</p>'+(url?'<img src="'+url+'" alt="Solicitud '+esc(num)+'">':'')+'<a class="alt" href="'+esc(wa)+'" target="_blank" rel="noopener">Abrir WhatsApp con mi solicitud</a>';
+    if(!shared) window.open(wa,'_blank');
+    btn.textContent='Enviar solicitud por WhatsApp'; btn.disabled=false;
+  };
 })();
 </script>
 </body></html>
