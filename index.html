@@ -606,12 +606,17 @@ body.has-cart .inst,body.pv-open .inst{display:none}
   </div>
 </section>
 
-<section class="sale" id="venta" data-end="2026-12-03T22:00:00-06:00">
-  <div class="k-cap" style="color:#d4af62">New collection</div>
-  <h2>Venta <i>Zeke</i></h2>
+<section class="sale" id="venta" data-end="2026-12-17T22:00:00-06:00">
+  <div class="k-cap" style="color:#e0473b">¡Seguimos con las ventas!</div>
+  <h2><i>Domingos y Jueves</i></h2>
+  <div class="k-cap" style="color:#d4af62">Diciembre</div>
   <div class="days">
-    <div><span>Jueves</span><b>3 dic</b><em>5 pm – 10 pm</em></div>
+    <div data-end="2026-12-06T17:00:00-06:00"><span>Domingo</span><b>6 dic</b><em>12 pm – 5 pm</em></div>
+    <div data-end="2026-12-10T22:00:00-06:00"><span>Jueves</span><b>10 dic</b><em>6 pm – 10 pm</em></div>
+    <div data-end="2026-12-13T20:00:00-06:00"><span>Domingo</span><b>13 dic</b><em>12 pm – 8 pm</em></div>
+    <div data-end="2026-12-17T22:00:00-06:00"><span>Jueves</span><b>17 dic</b><em>6 pm – 10 pm</em></div>
   </div>
+  <div style="font-size:15px;color:#e1dbd0;letter-spacing:.02em">Trajes · Pantalones · Niños</div>
 </section>
 <div class="wrap">
   <section class="sec" id="nuevo">
@@ -1169,6 +1174,7 @@ render(); syncHash();
 (function(){
   const v=document.getElementById('venta');
   if(v&&Date.now()>new Date(v.dataset.end).getTime()) v.remove();
+  if(v) v.querySelectorAll('.days [data-end]').forEach(d=>{ if(Date.now()>new Date(d.dataset.end).getTime()) d.remove(); });
   const _rp=renderPv; renderPv=function(){ _rp();
     const info=document.querySelector('#pv .pv-info'); if(!info||openI==null) return;
     const g=DATA[openI]; if(g.traje||info.querySelector('.sep')) return;
