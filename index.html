@@ -854,9 +854,10 @@ function renderPv(){
   updWa();
 }
 function goImg(k){ const tr=document.getElementById('pv-track'); if(!tr) return; const n=tr.children.length; imgI=(k+n)%n; tr.scrollTo({left:imgI*tr.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); }
-function openModel(i){ openI=i; imgI=0; renderPv(); document.getElementById('pv').scrollTop=0; if(location.hash!=='#modelo-'+i){ history.pushState(null,'','#modelo-'+i); } }
-function closeModel(){ if(location.hash.startsWith('#modelo-')) history.back(); else { openI=null; renderPv(); } }
-function syncHash(){ cartOpen=location.hash==='#carrito'; syncModel(); renderCart(); }
+let pushedModel=false, pushedCart=false;
+function openModel(i){ openI=i; imgI=0; renderPv(); document.getElementById('pv').scrollTop=0; if(location.hash!=='#modelo-'+i){ if(location.hash.startsWith('#modelo-')) history.replaceState(null,'','#modelo-'+i); else { history.pushState(null,'','#modelo-'+i); pushedModel=true; } } }
+function closeModel(){ if(location.hash.startsWith('#modelo-')&&pushedModel){ pushedModel=false; history.back(); } else { pushedModel=false; if(location.hash.startsWith('#modelo-')) history.replaceState(null,'',location.pathname+location.search); openI=null; renderPv(); const g=document.getElementById('tienda'); if(g) g.scrollIntoView(); } }
+function syncHash(){ if(!location.hash.startsWith('#modelo-')) pushedModel=false; if(location.hash!=='#carrito') pushedCart=false; cartOpen=location.hash==='#carrito'; syncModel(); renderCart(); }
 function syncModel(){ const m=/^#modelo-(\d+)$/.exec(location.hash); if(m&&DATA[+m[1]]){ if(openI!==+m[1]){ openI=+m[1]; imgI=0; } renderPv(); } else if(openI!=null){ openI=null; renderPv(); } }
 /* ---- carrito ---- */
 const money2=n=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN',minimumFractionDigits:0,maximumFractionDigits:2}).format(n);
@@ -882,8 +883,8 @@ function renderCartBar(){
   b.hidden=false;
   b.innerHTML=`<div class="ci"><small>Mi carrito · ${n} pieza${n>1?'s':''}</small><b>${money2(cartTotals().sub)}</b></div><button type="button" class="go" id="cart-open">Ver carrito</button>`;
 }
-function openCart(){ document.getElementById('ztoast').hidden=true; clearArm=false; if(location.hash!=='#carrito') history.pushState(null,'','#carrito'); syncHash(); document.getElementById('cartpv').scrollTop=0; }
-function closeCart(){ if(location.hash==='#carrito') history.back(); else { cartOpen=false; renderCart(); } }
+function openCart(){ document.getElementById('ztoast').hidden=true; clearArm=false; if(location.hash!=='#carrito'){ history.pushState(null,'','#carrito'); pushedCart=true; } syncHash(); document.getElementById('cartpv').scrollTop=0; }
+function closeCart(){ if(location.hash==='#carrito'&&pushedCart){ pushedCart=false; history.back(); } else { pushedCart=false; if(location.hash==='#carrito') history.replaceState(null,'',location.pathname+location.search); cartOpen=false; renderCart(); } }
 function renderCart(){
   const pv=document.getElementById('cartpv');
   if(!cartOpen){ pv.hidden=true; if(openI==null) document.body.classList.remove('pv-open'); renderCartBar(); return; }
